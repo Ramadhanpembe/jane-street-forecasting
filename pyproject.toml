@@ -1,0 +1,38 @@
+[project]
+name = "jane-street-forecasting"
+version = "0.1.0"
+description = "Forecast responder_6 for Kaggle's Jane Street Real-Time Market Data Forecasting with GBDT ensembles, knowledge distillation and lag features"
+readme = "README.md"
+license = "MIT"
+authors = [
+    { name = "Ramadhan Pembe" }
+]
+requires-python = ">=3.12,<3.14"
+dependencies = [
+    "catboost>=1.2",
+    "joblib>=1.4",
+    "keras>=3.6",
+    "lightgbm>=4.5",
+    "numpy>=1.26",
+    "pandas>=2.2",
+    "polars>=1.0",
+    "pyarrow>=17.0",
+    "scikit-learn>=1.5",
+    "tensorflow>=2.18",
+    "xgboost>=2.1",
+]
+
+[project.scripts]
+js-forecast = "js_forecast.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.13.7,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "js_forecast"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+]

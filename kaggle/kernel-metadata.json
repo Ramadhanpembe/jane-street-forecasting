@@ -1,0 +1,15 @@
+{
+  "id": "ramadhanpembe/jane-street-forecasting-evaluation",
+  "title": "Jane Street Forecasting Evaluation",
+  "code_file": "train_evaluate.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": true,
+  "dataset_sources": [],
+  "competition_sources": [
+    "jane-street-real-time-market-data-forecasting"
+  ],
+  "kernel_sources": []
+}

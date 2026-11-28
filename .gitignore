@@ -1,0 +1,21 @@
+# python
+.venv/
+__pycache__
+*.pyc
+.pytest_cache
+
+# competition data and trained models (too big for git)
+data/
+models/
+outputs/
+*.keras
+submission.parquet
+
+# notebooks
+.ipynb_checkpoints/
+
+# os
+.DS_Store
+*.pkl
+*.joblib
+catboost_info/
