@@ -101,7 +101,24 @@ server = kaggle_evaluation.jane_street_inference_server.JSInferenceServer(predic
 
 ## Results on held-out dates
 
-Held-out scores from the Kaggle notebook will be added here once it has run.
+From the Kaggle notebook (`kaggle/train_evaluate.ipynb`, CPU). Scores are the competition metric on dates the models never trained on.
+
+| Model | Training rows | Held-out dates | Score |
+|---|---|---|---|
+| **GBDT ensemble** | 4.5M (500k per partition) | 1529 to 1698 | **0.0067** |
+| &nbsp;&nbsp;CatBoost alone | | | 0.0070 |
+| &nbsp;&nbsp;LightGBM alone | | | 0.0066 |
+| &nbsp;&nbsp;XGBoost alone | | | -0.0041 |
+| Lag LightGBM | 5.4M (partitions 6 to 9) | 1631 to 1698 | 0.0062 |
+| Lag NN | 5.4M (partitions 6 to 9) | 1631 to 1698 | 0.0011 |
+| Distilled student | 4.5M | 1529 to 1698 | 0.0005 |
+
+What stands out:
+
+- The GBDT ensemble held up on future dates (0.0067), a bit above its public leaderboard score of 0.0053.
+- XGBoost with default settings scores below zero, worse than predicting 0 for everything. CatBoost on its own is slightly better than the three-model average, so dropping or tuning XGBoost is the obvious next step.
+- The lag models are scored on a shorter, later window (their data starts at partition 6), so compare them with each other rather than with the first two rows.
+- The networks train for 1 to 3 epochs, as in the notebooks. They're well behind the boosted trees at that budget.
 
 ## What changed from the notebooks
 
