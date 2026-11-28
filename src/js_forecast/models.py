@@ -94,6 +94,14 @@ class FeatureScaler:
         return self.pca.transform(self.scaler.transform(X)).astype("float32")
 
 
+def clipped_sgd():
+    """SGD like the notebook, with gradient clipping. Plain SGD on these weighted targets
+    can blow up to NaN within one epoch on the full data."""
+    import keras
+
+    return keras.optimizers.SGD(learning_rate=0.01, clipnorm=1.0)
+
+
 def symbol_ids(data):
     # raw ids, clipped into the embedding table. The notebooks re-numbered symbols in order of
     # appearance, which gives the same symbol a different index on different data.
@@ -159,7 +167,7 @@ class DistilledNet:
         teacher_inputs = {"symbol_id_input": symbol_ids(train), "features_input": X, "responders_input": responders}
 
         print("Training the teacher...")
-        self.teacher = two_tower_net(len(CONFIG.other_responder_cols), "responders_input", optimizer="sgd")
+        self.teacher = two_tower_net(len(CONFIG.other_responder_cols), "responders_input", optimizer=clipped_sgd())
         self.teacher.fit(teacher_inputs, y, sample_weight=w, epochs=self.epochs, batch_size=self.batch_size)
 
         soft_labels = (self.teacher.predict(teacher_inputs, batch_size=8192, verbose=0)[:, 0] + y) / 2
@@ -171,7 +179,7 @@ class DistilledNet:
         Z = keras.layers.Dropout(0.1)(Z)
         outputs = keras.layers.Dense(1)(Z)
         self.student = keras.Model(inputs=inputs, outputs=outputs)
-        self.student.compile(loss="mse", optimizer="sgd")
+        self.student.compile(loss="mse", optimizer=clipped_sgd())
         self.student.fit(X, soft_labels, sample_weight=w, epochs=self.epochs, batch_size=self.batch_size,
                          validation_data=(X_valid, valid[CONFIG.target_col].values))
         return self

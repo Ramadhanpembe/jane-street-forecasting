@@ -81,9 +81,9 @@ js-forecast train --model gbdt --rows 500000
 # Knowledge distillation, 1 epoch like the notebook
 js-forecast train --model distill --epochs 1
 
-# Lag models on the last 4 partitions, every row
-js-forecast train --model lag-nn --rows 0 --partitions 6 7 8 9 --epochs 3
-js-forecast train --model lag-lgbm --rows 0 --partitions 6 7 8 9
+# Lag models on 1.5M rows from each of the last 4 partitions (all 25M rows runs out of memory on Kaggle)
+js-forecast train --model lag-nn --rows 1500000 --partitions 6 7 8 9 --epochs 3
+js-forecast train --model lag-lgbm --rows 1500000 --partitions 6 7 8 9
 ```
 
 Each run saves the model and a `metrics.json` with the held-out score to `models/<model>/`. Point `--data-dir` (or `JS_DATA_DIR`) at the competition folder if it isn't at the Kaggle default.
@@ -110,6 +110,7 @@ The original notebooks are in `notebooks/`, numbered in the order I wrote them. 
 - **Time-based validation.** The GBDT notebook split train and validation rows at random, which mixes future days into training and makes validation look better than it should. Validation is now the last 10% of dates.
 - **Same gap filling in training and inference.** Training filled missing features with column means, but inference filled them with 0. The fitted imputer is now saved and reused.
 - **All 8 other responders reach the teacher.** The distillation notebook picked responder columns with `slice(-9, -1)`, which cut one off, so the teacher saw 7.
+- **Gradient clipping in the distillation nets.** They still use SGD like the notebook, but with `clipnorm=1.0`. Without it the student's loss went to NaN within one epoch on 4.5M rows.
 - **Stable symbol ids.** The networks numbered symbols in order of first appearance, so the same symbol could get a different embedding index on new data. They now use the raw `symbol_id`.
 - **Lags from full partitions.** The lag notebook built lags on the loaded rows; with sampling, that would use whatever row happened to be sampled last. Lags are now built before sampling.
 - **One processing path.** Each notebook had its own copy of the loader and processor classes. They're now shared in `data.py` and `models.py`.
