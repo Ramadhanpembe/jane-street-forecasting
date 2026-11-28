@@ -1,0 +1,3 @@
+# The original Kaggle notebooks are kept for reference; count the package code for the language bar
+notebooks/*.ipynb linguist-documentation
+kaggle/*.ipynb linguist-documentation
